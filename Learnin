@@ -1,1 +1,30 @@
+Practice 1
 
+if Checkpoint(Chapter2) = true:
+ Print("Portal Open")
+
+else
+ Print("Portal Locked")
+____________________________
+Practice 2
+
+CheckXP():void=
+if (XP >= 100):
+    Print("Level Up")
+else:
+    Print("Keep Grinding")
+____________________________
+Practice 3
+
+if (Entered Pin = 1243):
+    Print("Access Granted")
+else:
+    Print("Access Denied")
+_____________________________
+Senario 1:
+
+if (Tickets >= 50):
+set Tickets -= 50
+    Print("Prize Claimed")
+else 
+    Print("Not Enough Tickets")
