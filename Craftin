@@ -1,1 +1,142 @@
+# CrossFade-Verse Hub — Verse Language Field Manual
+**Studio:** Cross-Animat3D Studios  
+**Goal:** Learn native Verse syntax from scratch to build a 100% human-coded UEFN RPG Hub.
 
+---
+
+## 1. File Skeleton (Every `.verse` File Starts Like This)
+Instead of HTML tags (`<html>`), Verse uses `using` statements at the top and a `class` block with **4-space indentation**.
+
+```verse
+using { /https://fortnite.com }
+using { /Verse.org/Simulation }
+
+my_device_name := class(creative_device):
+
+    # Variables and @editable devices go here (indented 4 spaces)
+
+    OnBegin<override>()<suspends>:void=
+        # Code here runs automatically when the match starts (indented 8 spaces)
+        Print("Hub Online!")
+```
+
+---
+
+## 2. Variables, Constants & Data Types
+Verse is **case-sensitive** (`Scrap` and `scrap` are different) and requires you to declare the data type using a colon `:`.
+
+* **Constant (Locked forever):** `Name : type = value`
+* **Variable (Can change later):** `var Name : type = value`
+* **Updating a `var`:** Always use `set` without repeating `: type`.
+
+| Type | What It Stores | Example |
+| :--- | :--- | :--- |
+| `int` | Whole numbers | `var Scrap : int = 0` |
+| `float` | Decimal numbers | `var Speed : float = 1.5` |
+| `string` | Text inside quotes | `HeroName : string = "The Veil"` |
+| `logic` | True or False | `var IsPvP : logic = false` |
+
+### Math & Updating Shortcuts:
+```verse
+set Scrap = 10      # Sets Scrap to 10
+set Scrap += 5      # Adds 5 to Scrap (now 15)
+set Scrap -= 3      # Subtracts 3 from Scrap (now 12)
+```
+
+---
+
+## 3. Decisions (`if` & `else`)
+Use `if` to check conditions (like crafting costs or unlocked chapters). Always put a colon `:` at the end of `if (...)` and `else`, and indent the code underneath by **4 spaces**.
+
+```verse
+if (Scrap >= 5):
+    set Scrap -= 5
+    Print("Crafted Makeshift Pistol!")
+else:
+    Print("Not enough Scrap!")
+```
+
+### Comparison Operators:
+* `=` : Equal to (`Chapter = 1`) — *Note: single `=`, not `==`*
+* `<>` : Not equal to (`Scrap <> 0`) — *Note: uses `<>`, not `!=`*
+* `>` : Greater than
+* `<` : Less than
+* `>=` : Greater than or equal to
+* `<=` : Less than or equal to
+
+---
+
+## 4. Functions (Custom Reusable Actions)
+A **function** is a named block of code you can call whenever you want (or connect to a button).
+
+```verse
+# Defining a function
+CraftPistol():void=
+    if (Scrap >= 5):
+        set Scrap -= 5
+        Print("Makeshift Pistol Crafted!")
+
+# Calling the function inside OnBegin
+OnBegin<override>()<suspends>:void=
+    CraftPistol()
+```
+
+---
+
+## 5. Connecting UEFN Viewport Devices (`@editable` & `Subscribe`)
+To control real Fortnite devices placed on your map (Buttons, Item Granters, Class Selectors, Teleporters):
+1. Add `@editable` above the device variable so it appears in UEFN's Details panel.
+2. Use `.Subscribe(FunctionName)` inside `OnBegin` to listen for player interaction.
+3. Functions triggered by a `button_device` must accept `(Agent : agent)` inside their parentheses—`Agent` is the specific player who pressed the button!
+
+```verse
+using { /https://fortnite.com }
+using { /Verse.org/Simulation }
+
+crafting_bench := class(creative_device):
+
+    @editable
+    CraftButton : button_device = button_device{}
+
+    @editable
+    PistolGranter : item_granter_device = item_granter_device{}
+
+    var Scrap : int = 5
+
+    OnBegin<override>()<suspends>:void=
+        CraftButton.InteractedWithEvent.Subscribe(OnButtonPressed)
+
+    OnButtonPressed(Agent : agent):void=
+        if (Scrap >= 5):
+            set Scrap -= 5
+            PistolGranter.GrantItem(Agent)
+            Print("Granted Makeshift Pistol to Player!")
+        else:
+            Print("Need 5 Scrap!")
+```
+
+---
+
+## 6. Common UEFN Device Types & Commands Cheat Sheet
+Use these exact type names with `@editable` when connecting devices from your map:
+
+* **Button (`button_device`):**
+  * Event: `MyButton.InteractedWithEvent.Subscribe(MyFunction)`
+* **Item Granter (`item_granter_device`):**
+  * Action: `MyGranter.GrantItem(Agent)`
+* **Class & Team Selector (`class_and_team_selector_device`):**
+  * Action: `MySelector.ChangeTeamAndClass(Agent)` *(Great for PvE vs. PvPvE toggle!)*
+* **Teleporter (`teleporter_device`):**
+  * Action: `MyTeleporter.Teleport(Agent)` *(Great for Chapter portals!)*
+* **Trigger (`trigger_device`):**
+  * Event: `MyTrigger.TriggeredEvent.Subscribe(MyZoneFunction)` *(Note: Trigger events use `?agent` instead of `agent`)*
+
+---
+
+## 7. Self-Guided Practice Exercises (Build These From Scratch!)
+Create a new `.verse` file in this repo for each challenge and test your syntax:
+
+- [ ] **Exercise 1 (`scrap_counter.verse`):** Create `var Scrap : int = 0`, add `10` to it in `OnBegin`, and `Print` a confirmation message.
+- [ ] **Exercise 2 (`crafting_check.verse`):** Use `if (Scrap >= 5):` and `else:` to check if a player can craft a Makeshift Pistol and set `var PistolUnlocked : logic = true`.
+- [ ] **Exercise 3 (`pve_toggle.verse`):** Create two `@editable` `button_device`s and two `class_and_team_selector_device`s to switch a player between PvE and PvPvE.
+- [ ] **Exercise 4 (`chapter_portal.verse`):** Create a function that checks `if (Chapter >= 2):` before activating a `teleporter_device` to the next merged district.
